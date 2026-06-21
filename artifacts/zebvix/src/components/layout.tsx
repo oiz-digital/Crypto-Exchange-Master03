@@ -11,6 +11,7 @@ import {
   Menu,
   X,
   Activity,
+  Shield,
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { Badge } from "@/components/ui/badge";
@@ -101,6 +102,17 @@ export function AppLayout({ children }: { children: ReactNode }) {
             onClick={mobile ? closeMobile : undefined}
           />
         ))}
+        {user?.role === "admin" && (
+          <>
+            <div className="px-3 pt-3 pb-1 text-[10px] font-semibold text-muted-foreground/50 uppercase tracking-wider">Admin</div>
+            <NavItem
+              href="/admin"
+              icon={Shield}
+              label="Admin Panel"
+              onClick={mobile ? closeMobile : undefined}
+            />
+          </>
+        )}
       </nav>
 
       <div className="p-2 border-t border-border">

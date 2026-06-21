@@ -17,6 +17,14 @@ import WalletPage from "@/pages/wallet";
 import NotificationsPage from "@/pages/notifications";
 import ProfilePage from "@/pages/profile";
 import AnnouncementsPage from "@/pages/announcements";
+import AdminDashboardPage from "@/pages/admin/dashboard";
+import AdminUsersPage from "@/pages/admin/users";
+import AdminHealthPage from "@/pages/admin/health";
+import AdminQueuesPage from "@/pages/admin/queues";
+import AdminLogsPage from "@/pages/admin/logs";
+import AdminAnnouncementsPage from "@/pages/admin/announcements";
+import AdminSettingsPage from "@/pages/admin/settings";
+import AdminWalletsPage from "@/pages/admin/wallets";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -44,6 +52,29 @@ function ProtectedRoute({ component: Component }: { component: ComponentType }) 
 
   if (!isAuthenticated) {
     return <Redirect to={`/login?next=${encodeURIComponent(location)}`} />;
+  }
+
+  return <Component />;
+}
+
+function AdminRoute({ component: Component }: { component: ComponentType }) {
+  const { isAuthenticated, isLoading, user } = useAuth();
+  const [location] = useLocation();
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return <Redirect to={`/login?next=${encodeURIComponent(location)}`} />;
+  }
+
+  if (user?.role !== "admin") {
+    return <Redirect to="/dashboard" />;
   }
 
   return <Component />;
@@ -94,6 +125,33 @@ function Router() {
       </Route>
       <Route path="/announcements">
         <AnnouncementsPage />
+      </Route>
+      <Route path="/admin">
+        <AdminRoute component={AdminDashboardPage} />
+      </Route>
+      <Route path="/admin/dashboard">
+        <AdminRoute component={AdminDashboardPage} />
+      </Route>
+      <Route path="/admin/users">
+        <AdminRoute component={AdminUsersPage} />
+      </Route>
+      <Route path="/admin/wallets">
+        <AdminRoute component={AdminWalletsPage} />
+      </Route>
+      <Route path="/admin/health">
+        <AdminRoute component={AdminHealthPage} />
+      </Route>
+      <Route path="/admin/queues">
+        <AdminRoute component={AdminQueuesPage} />
+      </Route>
+      <Route path="/admin/logs">
+        <AdminRoute component={AdminLogsPage} />
+      </Route>
+      <Route path="/admin/announcements">
+        <AdminRoute component={AdminAnnouncementsPage} />
+      </Route>
+      <Route path="/admin/settings">
+        <AdminRoute component={AdminSettingsPage} />
       </Route>
       <Route component={NotFound} />
     </Switch>
