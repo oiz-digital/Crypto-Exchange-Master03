@@ -13,6 +13,9 @@ import ResetPasswordPage from "@/pages/reset-password";
 import DashboardPage from "@/pages/dashboard";
 import MarketPage from "@/pages/market";
 import MarketDetailPage from "@/pages/market-detail";
+import TradePage from "@/pages/trade";
+import FuturesPage from "@/pages/futures";
+import EarnPage from "@/pages/earn";
 import WalletPage from "@/pages/wallet";
 import NotificationsPage from "@/pages/notifications";
 import ProfilePage from "@/pages/profile";
@@ -35,57 +38,38 @@ const queryClient = new QueryClient({
   },
 });
 
+function Spinner() {
+  return (
+    <div className="min-h-screen bg-background flex items-center justify-center">
+      <div className="flex flex-col items-center gap-3">
+        <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+        <span className="text-xs text-muted-foreground">Loading...</span>
+      </div>
+    </div>
+  );
+}
+
 function ProtectedRoute({ component: Component }: { component: ComponentType }) {
   const { isAuthenticated, isLoading } = useAuth();
   const [location] = useLocation();
-
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="flex flex-col items-center gap-3">
-          <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-          <span className="text-xs text-muted-foreground">Loading...</span>
-        </div>
-      </div>
-    );
-  }
-
-  if (!isAuthenticated) {
-    return <Redirect to={`/login?next=${encodeURIComponent(location)}`} />;
-  }
-
+  if (isLoading) return <Spinner />;
+  if (!isAuthenticated) return <Redirect to={`/login?next=${encodeURIComponent(location)}`} />;
   return <Component />;
 }
 
 function AdminRoute({ component: Component }: { component: ComponentType }) {
   const { isAuthenticated, isLoading, user } = useAuth();
   const [location] = useLocation();
-
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-      </div>
-    );
-  }
-
-  if (!isAuthenticated) {
-    return <Redirect to={`/login?next=${encodeURIComponent(location)}`} />;
-  }
-
-  if (user?.role !== "admin") {
-    return <Redirect to="/dashboard" />;
-  }
-
+  if (isLoading) return <Spinner />;
+  if (!isAuthenticated) return <Redirect to={`/login?next=${encodeURIComponent(location)}`} />;
+  if (user?.role !== "admin") return <Redirect to="/dashboard" />;
   return <Component />;
 }
 
 function PublicOnlyRoute({ component: Component }: { component: ComponentType }) {
   const { isAuthenticated, isLoading } = useAuth();
-
   if (isLoading) return null;
   if (isAuthenticated) return <Redirect to="/dashboard" />;
-
   return <Component />;
 }
 
@@ -105,12 +89,21 @@ function Router() {
       <Route path="/reset-password">
         <ResetPasswordPage />
       </Route>
+      {/* Exchange pages */}
+      <Route path="/trade/:symbol" component={TradePage} />
+      <Route path="/trade" component={() => <Redirect to="/trade/BTCUSDT" />} />
+      <Route path="/futures" component={FuturesPage} />
+      <Route path="/earn" component={EarnPage} />
       <Route path="/market/:symbol">
         <MarketDetailPage />
       </Route>
       <Route path="/market">
         <MarketPage />
       </Route>
+      <Route path="/announcements">
+        <AnnouncementsPage />
+      </Route>
+      {/* Protected user pages */}
       <Route path="/dashboard">
         <ProtectedRoute component={DashboardPage} />
       </Route>
@@ -123,9 +116,7 @@ function Router() {
       <Route path="/profile">
         <ProtectedRoute component={ProfilePage} />
       </Route>
-      <Route path="/announcements">
-        <AnnouncementsPage />
-      </Route>
+      {/* Admin pages */}
       <Route path="/admin">
         <AdminRoute component={AdminDashboardPage} />
       </Route>
